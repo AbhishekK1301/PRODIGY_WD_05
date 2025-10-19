@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather Web Application</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+      padding: 20px;
+    }
+    .header {
+      margin-bottom: 30px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 2.5em;
+    }
+    .header h2 {
+      margin: 5px 0 0 0;
+      font-weight: 400;
+      font-size: 1.2em;
+    }
+    .search {
+      margin-bottom: 20px;
+    }
+    .search input {
+      padding: 10px;
+      width: 200px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+    }
+    .search button {
+      padding: 10px 15px;
+      margin-left: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #ff9800;
+      color: #fff;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .search button:hover {
+      opacity: 0.8;
+    }
+    .weather {
+      background: rgba(255,255,255,0.1);
+      padding: 20px;
+      border-radius: 10px;
+      width: 280px;
+      display: none;
+    }
+    .weather h3 {
+      margin: 0 0 10px 0;
+    }
+    .weather p {
+      margin: 5px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Weather Web Application</h1>
+    <h2>Task-04 | Prodigy Infotech</h2>
+  </div>
+
+  <div class="search">
+    <input type="text" id="city" placeholder="Enter city (e.g. Delhi)">
+    <button onclick="getWeather()">Search</button>
+    <button onclick="getLocationWeather()">Use My Location</button>
+  </div>
+
+  <div class="weather" id="weatherBox">
+    <h3 id="location"></h3>
+    <p id="temperature"></p>
+    <p id="wind"></p>
+  </div>
+
+  <script>
+    async function getWeather() {
+      const city = document.getElementById("city").value;
+      if (!city) return alert("Enter a city name");
+
+    
+      const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1`;
+      try {
+        const geoRes = await fetch(geoUrl);
+        const geoData = await geoRes.json();
+        if (!geoData.results || geoData.results.length === 0) {
+          alert("City not found");
+          return;
+        }
+        const { latitude, longitude, name, country } = geoData.results[0];
+        fetchWeather(latitude, longitude, `${name}, ${country}`);
+      } catch (error) {
+        alert("Error fetching location");
+      }
+    }
+
+    function getLocationWeather() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(position => {
+          const { latitude, longitude } = position.coords;
+          fetchWeather(latitude, longitude, "Your Location");
+        });
+      } else {
+        alert("Geolocation not supported");
+      }
+    }
+
+    async function fetchWeather(lat, lon, locationName) {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+        const weather = data.current_weather;
+        document.getElementById("location").innerText = locationName;
+        document.getElementById("temperature").innerText = `Temperature: ${weather.temperature} °C`;
+        document.getElementById("wind").innerText = `Wind Speed: ${weather.windspeed} km/h`;
+        document.getElementById("weatherBox").style.display = "block";
+      } catch (error) {
+        alert("Error fetching weather data");
+      }
+    }
+  </script>
+</body>
+</html>
